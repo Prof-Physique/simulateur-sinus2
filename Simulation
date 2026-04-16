@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Simulation sinus (Amplitude, Phase, Fréquence)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; text-align: center; }
+.controls { margin: 20px; }
+label { display: block; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h2>Simulation signal sinusoïdal</h2>
+
+<div class="controls">
+    <label>Amplitude (A): <span id="A_val">1</span></label>
+    <input type="range" id="A" min="0" max="5" step="0.1" value="1">
+
+    <label>Fréquence (f en Hz): <span id="f_val">1</span></label>
+    <input type="range" id="f" min="0.1" max="10" step="0.1" value="1">
+
+    <label>Phase (φ en rad): <span id="phi_val">0</span></label>
+    <input type="range" id="phi" min="0" max="6.28" step="0.1" value="0">
+</div>
+
+<canvas id="chart" width="800" height="400"></canvas>
+
+<script>
+const ctx = document.getElementById('chart').getContext('2d');
+
+let chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'Signal sinusoïdal',
+            data: [],
+            borderWidth: 2,
+            fill: false
+        }]
+    },
+    options: {
+        animation: false,
+        scales: {
+            x: { title: { display: true, text: 'Temps (s)' }},
+            y: { title: { display: true, text: 'Amplitude' }}
+        }
+    }
+});
+
+function updateSignal() {
+    let A = parseFloat(document.getElementById('A').value);
+    let f = parseFloat(document.getElementById('f').value);
+    let phi = parseFloat(document.getElementById('phi').value);
+
+    document.getElementById('A_val').innerText = A;
+    document.getElementById('f_val').innerText = f;
+    document.getElementById('phi_val').innerText = phi;
+
+    let t = [];
+    let y = [];
+
+    for (let i = 0; i < 200; i++) {
+        let time = i * 0.01;
+        t.push(time.toFixed(2));
+        y.push(A * Math.cos(2 * Math.PI * f * time + phi));
+    }
+
+    chart.data.labels = t;
+    chart.data.datasets[0].data = y;
+    chart.update();
+}
+
+// événements
+document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', updateSignal);
+});
+
+// initialisation
+updateSignal();
+</script>
+
+</body>
+</html>
